@@ -1,0 +1,204 @@
+/* Phones in portrait only. Every screen fits the viewport without scrolling. */
+:root {
+  --text: #fff;
+  --text-soft: rgb(255 255 255 / .78);
+  --ink: #0a1c5c;
+  --action: #ffd83a;
+  --hit: #ff5540;
+  --hull: #fff;
+
+  --page: #1546e0;
+  --panel: #0e34b4;
+  --tile: #3a68f2;
+  --tile-lit: #6a8ffb;
+  --tile-spent: #1039c0;
+  --detail: #a9bdf9;
+  --wreck: #081a5e;
+  --soft: rgb(255 255 255 / .16);
+
+  --pad-top: max(12px, env(safe-area-inset-top));
+  --pad-bottom: max(14px, env(safe-area-inset-bottom));
+  --pad-x: 16px;
+  --width: min(100vw, 460px);
+  --screen: min(100dvh, 980px);
+
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text);
+  background: var(--page);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The second player gets their own colour */
+:root[data-player="1"] {
+  --ink: #04352b;
+  --page: #08765f;
+  --panel: #055746;
+  --tile: #2a9a81;
+  --tile-lit: #5cbfa8;
+  --tile-spent: #06604d;
+  --detail: #a3d8ca;
+  --wreck: #03332a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+battleship-game { display: grid; place-content: center; min-height: 100dvh; overflow: hidden; }
+battleship-game > * {
+  width: var(--width); min-height: var(--screen); padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  animation: arrive .3s ease-out;
+}
+@keyframes arrive { from { opacity: 0; translate: 0 14px; } }
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h1:focus { outline: none; }
+h2 { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+
+/* Controls */
+button, input { font: inherit; color: inherit; }
+button {
+  min-height: 50px; padding: 6px 18px; cursor: pointer; font-weight: 700;
+  background: var(--soft); border: 0; border-radius: 16px; transition: scale .12s, background-color .15s;
+}
+button:active { scale: .96; }
+button.primary { background: var(--action); color: var(--ink); font-size: 1.15rem; font-weight: 800; }
+button.primary:disabled { background: var(--soft); color: var(--text-soft); cursor: default; scale: none; }
+:is(button, input):focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+/* A darker sheet that runs to the bottom of the screen */
+.panel {
+  background: var(--panel); border-radius: 28px 28px 0 0;
+  margin: 0 calc(-1 * var(--pad-x)) calc(-1 * var(--pad-bottom)); padding: 16px var(--pad-x) var(--pad-bottom);
+}
+
+.ship-art { display: block; width: 100%; height: 100%; }
+.ship-art .hull { fill: var(--hull); }
+.ship-art .detail { fill: var(--detail); }
+
+/* Start menu */
+start-menu { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: max(var(--screen), 500px); }
+.menu-board {
+  overflow: hidden; display: flex; justify-content: center; align-items: center;
+  margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) 0;
+}
+.menu-board battle-board { flex: none; width: 125%; rotate: -14deg; }
+start-menu h1 { font-size: min(4rem, 18vw); letter-spacing: -.045em; padding: 14px 0 18px; position: relative; }
+.menu { display: grid; gap: 16px; padding-top: 18px; }
+.menu fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.menu legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.choice { display: flex; }
+.choice label { flex: 1 1 auto; position: relative; background: var(--soft); padding: 4px 0; }
+.choice label:first-of-type { border-radius: 16px 0 0 16px; padding-left: 4px; }
+.choice label:last-of-type { border-radius: 0 16px 16px 0; padding-right: 4px; }
+.choice input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.choice span { white-space: nowrap; padding-inline: 8px; display: grid; place-items: center; min-height: 44px; border-radius: 12px; font-weight: 700; transition: background-color .15s, color .15s; }
+.choice input:checked + span { background: var(--text); color: var(--ink); }
+.choice input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 1px; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.names label { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+.names input {
+  min-height: 52px; width: 100%; padding: 6px 14px; background: var(--soft);
+  border: 0; border-radius: 16px; -webkit-user-select: text; user-select: text;
+}
+.names input::placeholder { color: var(--text-soft); opacity: 1; }
+.code-input { text-transform: uppercase; font-weight: 700; }
+.code-input::placeholder { text-transform: none; font-weight: 400; }
+.hint { grid-column: 1 / -1; font-size: .88rem; color: var(--text-soft); }
+.menu .row button { min-height: 56px; flex: 1; }
+.record { margin-top: -6px; }
+
+/* Placement */
+ship-placement { display: grid; gap: 10px; grid-template-rows: auto 1fr; }
+ship-placement header { position: relative; padding-right: 56px; display: grid; gap: 4px; align-content: center; min-height: 56px; }
+ship-placement .close-button { position: absolute; right: 0; top: 0; }
+.status { color: var(--text-soft); min-height: 1.3em; }
+.placement { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: space-between; }
+.placement battle-board { width: min(100%, var(--screen) - 300px); min-width: 240px; margin-inline: auto; }
+.dock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dock-ships { display: flex; flex-wrap: wrap; gap: 8px; }
+.dock-ship {
+  display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 50px; padding: 5px 8px;
+  font-size: .85rem; line-height: 1.1; border-radius: 14px; touch-action: none; cursor: grab;
+}
+.dock-art { display: block; height: 17px; width: calc(var(--length) * 17px); }
+.dock-ship.placed { background: none; box-shadow: inset 0 0 0 2px var(--soft); color: var(--text-soft); }
+.dock-ship.placed .dock-art { opacity: .3; }
+.dock-ship[aria-pressed="true"] { background: var(--text); color: var(--ink); --hull: var(--page); }
+.row { display: flex; gap: 8px; }
+.row .primary { flex: 1; }
+@media (max-width: 350px) { .row button { padding-inline: 12px; } .dock-ships { gap: 6px; } .dock-ship { padding-inline: 5px; } }
+.ghost { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; opacity: .9; }
+/* A transformed ancestor would trap the fixed ghost, so this screen only fades in. */
+ship-placement { animation-name: appear !important; }
+@keyframes appear { from { opacity: 0; } }
+
+/* Waiting for the other phone */
+room-lobby { display: grid; gap: 14px; grid-template-rows: auto 1fr auto; }
+room-lobby .close-button { justify-self: end; }
+.lobby-text { display: grid; gap: 12px; align-content: center; }
+.room-code {
+  font-size: min(6.4rem, 25vw); line-height: 1; font-weight: 800; letter-spacing: .04em; color: var(--action);
+  -webkit-user-select: text; user-select: text;
+}
+room-lobby .lede { font-size: 1.15rem; color: var(--text-soft); max-width: 30ch; }
+room-lobby .invite { min-height: 64px; }
+
+.toast {
+  position: fixed; z-index: 30; left: 50%; top: calc(var(--pad-top) + 4px); translate: -50% 0; width: max-content;
+  max-width: calc(var(--width) - 32px); padding: 14px 18px; border-radius: 16px; background: var(--text); color: var(--ink);
+  font-weight: 600; animation: arrive .22s ease-out;
+}
+
+/* Pass screen */
+pass-screen { display: grid; gap: 14px; grid-template-rows: 1fr auto auto; }
+pass-screen h1 { font-size: min(4rem, 17vw); letter-spacing: -.04em; align-self: end; }
+pass-screen .lede { font-size: 1.15rem; color: var(--text-soft); max-width: 26ch; }
+pass-screen button { min-height: 64px; margin-top: 20px; }
+
+/* Battle */
+battle-view {
+  --mini: clamp(98px, var(--screen) - var(--width) - 166px, 190px);
+  display: grid; gap: 8px; align-content: space-between;
+}
+battle-view header { display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 46px; }
+.close-button { flex: none; min-height: 46px; min-width: 46px; padding: 0 12px; border-radius: 23px; display: grid; place-items: center; }
+.target-report { color: var(--text-soft); }
+battle-view > .target { width: min(100%, var(--screen) - 274px); min-width: 240px; margin-inline: auto; }
+.own {
+  display: grid; gap: 6px 14px; padding-top: 14px;
+  grid-template: "mini report" minmax(0, 1fr) "mini action" auto / var(--mini) minmax(0, 1fr);
+}
+.mini { grid-area: mini; position: relative; align-self: end; }
+.enlarge { position: absolute; inset: 0; width: 100%; min-height: 0; padding: 0; background: none; cursor: zoom-in; }
+.own-report { grid-area: report; align-self: center; font-size: .95rem; line-height: 1.25; }
+.action { grid-area: action; min-height: 56px; padding-inline: 8px; }
+
+dialog.panel {
+  width: min(var(--width) - 20px, 100dvh - 180px); margin: auto; padding: 18px; color: inherit;
+  border: 0; border-radius: 28px;
+}
+dialog[open] { display: grid; gap: 14px; animation: arrive .22s ease-out; }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+
+/* Phone held sideways */
+@media (pointer: coarse) and (min-aspect-ratio: 3/2) and (max-height: 500px) {
+  battleship-game { display: none; }
+  body::before {
+    content: "Turn your phone upright to play"; position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+    font-size: 1.6rem; font-weight: 800; background: var(--page);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  battleship-game > *, dialog[open] { animation: none !important; }
+  button { transition: none; }
+}
