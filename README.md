@@ -22,6 +22,7 @@ Offline play and the full Android install need HTTPS (or `localhost`).
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
+| `HOST` | all interfaces | Address to listen on. Production uses `127.0.0.1`, behind nginx. |
 | `DATABASE_PATH` | `data/battleship.db` | SQLite file. Must be on a writable, persistent disk. |
 
 ## Persistence
@@ -53,6 +54,35 @@ Offline play and the full Android install need HTTPS (or `localhost`).
   private window to test both sides on one computer.
 - Run a single server process. Who is connected is held in memory.
 
+## Deploy
+
+Runs under pm2 on port 3050, behind nginx at `battleship.nervoussow.com`. Needs Node 22 or newer.
+
+First time, once DNS for the subdomain points at the server:
+
+```bash
+cd /home/hosted-apps
+git clone https://github.com/JasonVonKrueger/battleship.git && cd battleship
+npm ci --omit=dev
+pm2 startOrReload ecosystem.config.cjs --update-env && pm2 save
+curl http://127.0.0.1:3050/health
+
+# The certificate has to exist before the nginx site can load.
+sudo certbot certonly --nginx -d battleship.nervoussow.com
+sudo cp deploy/nginx/battleship /etc/nginx/sites-available/battleship
+sudo ln -s /etc/nginx/sites-available/battleship /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+To update:
+
+```bash
+git pull && npm ci --omit=dev && pm2 startOrReload ecosystem.config.cjs --update-env
+```
+
+Games are in `data/battleship.db` inside the checkout, which git ignores. If the site returns
+502, start with `pm2 logs battleship --lines 80 --nostream`.
+
 ## Project layout
 
 ```
@@ -71,4 +101,6 @@ public/
   js/components/        the screens, as web components
   sw.js                 offline cache; raise CACHE when adding files
 test/
+ecosystem.config.cjs    pm2
+deploy/nginx/battleship nginx site
 ```

@@ -1,0 +1,43 @@
+# /etc/nginx/sites-available/battleship
+#
+# nginx serves the client from public/; /api/ goes to the Node app run by pm2
+# (ecosystem.config.cjs) on 127.0.0.1:3050. Setup steps are in README.md.
+
+server {
+    listen 443 ssl;
+    server_name battleship.nervoussow.com;
+
+    root /home/hosted-apps/battleship/public;
+    index index.html;
+
+    # File names don't change between versions, so browsers must check for new ones.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ =404;
+    }
+
+    # Saves, moves and the WebSocket at /api/socket.
+    location /api/ {
+        proxy_pass http://127.0.0.1:3050;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # The server sends something every 20 seconds, so this only drops dead connections.
+        proxy_read_timeout 75s;
+    }
+
+    ssl_certificate /etc/letsencrypt/live/battleship.nervoussow.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/battleship.nervoussow.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+server {
+    listen 80;
+    server_name battleship.nervoussow.com;
+
+    return 301 https://$host$request_uri;
+}
