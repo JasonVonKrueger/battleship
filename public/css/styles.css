@@ -85,13 +85,14 @@ button.primary:disabled { background: var(--soft); color: var(--text-soft); curs
 .ship-art .detail { fill: var(--detail); }
 
 /* Start menu */
-start-menu { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: max(var(--screen), 500px); }
+start-menu { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; height: max(var(--screen), 500px); }
 .menu-board {
   overflow: hidden; display: flex; justify-content: center; align-items: center;
   margin: calc(-1 * var(--pad-top)) calc(-1 * var(--pad-x)) 0;
 }
 .menu-board battle-board { flex: none; width: 125%; rotate: -14deg; }
 start-menu h1 { font-size: min(4rem, 18vw); letter-spacing: -.045em; padding: 14px 0 18px; position: relative; }
+.install { position: absolute; right: var(--pad-x); top: var(--pad-top); min-height: 46px; border-radius: 23px; background: var(--text); color: var(--ink); }
 .menu { display: grid; gap: 16px; padding-top: 18px; }
 .menu fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .menu legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
@@ -187,6 +188,8 @@ dialog.panel {
   border: 0; border-radius: 28px;
 }
 dialog[open] { display: grid; gap: 14px; animation: arrive .22s ease-out; }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; font-size: 1.1rem; }
+.steps svg { vertical-align: -4px; }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 
 /* Phone held sideways */

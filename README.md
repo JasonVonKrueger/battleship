@@ -15,6 +15,10 @@ npm start
 Open `http://localhost:3000`, or the Wi-Fi address the server prints to play on a phone.
 Offline play and the full Android install need HTTPS (or `localhost`).
 
+The game is an installable PWA. The menu shows **Install** when the browser allows it: Android
+uses the browser's own prompt, and iPhones get the Add to Home Screen steps. On iPhones the
+installed game has its own storage, so saves made in Safari don't carry over.
+
 `npm test` runs the server tests.
 
 ## Configuration
@@ -98,6 +102,7 @@ public/
   js/ai.js              computer player
   js/storage.js         saves and the offline queue
   js/online-game.js     one side of a two-phone game
+  js/pwa.js             service worker and the Install button
   js/components/        the screens, as web components
   sw.js                 offline cache; raise CACHE when adding files
 test/

@@ -19,6 +19,7 @@ class StartMenu extends HTMLElement {
     this.innerHTML = `
       <div class="menu-board"><battle-board aria-hidden="true" inert reveal></battle-board></div>
       <h1 tabindex="-1">Battleship</h1>
+      <button type="button" class="install">Install</button>
       <form class="menu panel">
         <fieldset class="choice">
           <legend>How to play</legend>
@@ -75,6 +76,9 @@ class StartMenu extends HTMLElement {
     })));
     form.elements.code.addEventListener('input', () => this.#showButtons());
     form.addEventListener('change', syncMode);
+    this.querySelector('.install').addEventListener('click', () => Installer.install());
+    window.addEventListener('installchange', this.#showInstall);
+    this.#showInstall();
     syncMode();
     this.update(this);
 
@@ -126,6 +130,14 @@ class StartMenu extends HTMLElement {
     if (joining) start.textContent = 'Join room';
     else if (online) start.textContent = canResume ? 'New room' : 'Create a room';
     else start.textContent = canResume ? 'New game' : 'Place your fleet';
+  }
+
+  #showInstall = () => {
+    this.querySelector('.install').hidden = !Installer.available;
+  };
+
+  disconnectedCallback() {
+    window.removeEventListener('installchange', this.#showInstall);
   }
 
   #showRecord() {
